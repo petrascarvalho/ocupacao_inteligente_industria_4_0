@@ -1,21 +1,20 @@
-# Ocupação Inteligente — Indústria 4.0
+# Ocupação Inteligente - Indústria 4.0
 
 Pipeline de Ciência de Dados e Machine Learning que identifica a ocupação de salas a partir de sensores ambientais IoT, aplicado à automação predial e à eficiência energética.
 
 > **Status:** versão final publicada na branch `main`, com as sete fases implementadas e o notebook executado em [`ocupacao_inteligente.ipynb`](ocupacao_inteligente.ipynb).
 
-| Item | Informação |
-| --- | --- |
-| Projeto | Ocupação Inteligente — Indústria 4.0 (Projeto de Integração de Dados com IA) |
-| Autor | Petras Ruben Carvalho |
-| Curso | SCTEC Aperfeiçoar — Integração de IA com Dados |
-| Instituição | SENAI / SCTEC |
-| Professor | Felipe Rodrigues Souza |
-| Entrega | AVA, até 30/11/2026 às 22h |
+| Item          | Informação                                                                      |
+| ------------- | --------------------------------------------------------------------------------- |
+| Projeto       | Ocupação Inteligente - Indústria 4.0 (Projeto de Integração de Dados com IA) |
+| Autor         | Petras Ruben Carvalho                                                             |
+| Curso         | SCTEC Aperfeiçoar - Integração de IA com Dados                                |
+| Instituição | SENAI / SCTEC                                                                     |
+| Professor     | Felipe Rodrigues Souza                                                            |
 
 ## 1. Objetivo
 
-Um complexo industrial precisa saber se salas técnicas e escritórios estão ocupados, para automatizar o desligamento de iluminação e climatização. O projeto compara dois classificadores — **KNN** e **Árvore de Decisão** — na previsão de `Occupancy` (0 = desocupado, 1 = ocupado) a partir de sensores ambientais, com a acurácia como métrica principal.
+Um complexo industrial precisa saber se salas técnicas e escritórios estão ocupados, para automatizar o desligamento de iluminação e climatização. O projeto compara dois classificadores, **KNN** e **Árvore de Decisão**, na previsão de `Occupancy` (0 = desocupado, 1 = ocupado) a partir de sensores ambientais, com a acurácia como métrica principal.
 
 O trabalho é experimental: mostra se a classificação é viável para apoiar a automação, mas não há integração com equipamentos, implantação nem medição de economia de energia.
 
@@ -27,13 +26,13 @@ flowchart LR
 
 ## 2. Dataset
 
-**Occupancy Detection** — Luis Candanedo (2016), UCI Machine Learning Repository. DOI [10.24432/C5X01N](https://doi.org/10.24432/C5X01N). Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+**Occupancy Detection** - Luis Candanedo (2016), UCI Machine Learning Repository. DOI [10.24432/C5X01N](https://doi.org/10.24432/C5X01N). Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-| Arquivo | Registros | Período (2015) | Uso |
-| --- | ---: | --- | --- |
-| `datatest.txt` | 2.665 | 02/02 a 04/02 | Base principal |
-| `datatest2.txt` | 9.752 | 11/02 a 18/02 | Base principal |
-| `datatraining.txt` | 8.143 | 04/02 a 10/02 | Somente avaliação complementar |
+| Arquivo              | Registros | Período (2015) | Uso                              |
+| -------------------- | --------: | --------------- | -------------------------------- |
+| `datatest.txt`     |     2.665 | 02/02 a 04/02   | Base principal                   |
+| `datatest2.txt`    |     9.752 | 11/02 a 18/02   | Base principal                   |
+| `datatraining.txt` |     8.143 | 04/02 a 10/02   | Somente avaliação complementar |
 
 Atributos: `Temperature` (°C), `Humidity` (%), `Light` (lux), `CO2` (ppm), `HumidityRatio` (kg/kg), `date` e o alvo `Occupancy`. A base principal tem 12.417 registros (24,33% ocupados). Origem, licença, hashes, camadas de dados e regra de precisão decimal: [dados/README.md](dados/README.md).
 
@@ -59,34 +58,22 @@ ocupacao_inteligente_industria_4_0/
 
 O script lê apenas `dados/brutos/` e gera todos os demais arquivos.
 
-## 5. Versão completa (arquivada)
+## 5. Metodologia
 
-Antes da simplificação acadêmica, o projeto tinha uma versão completa (6.537 linhas), com auditorias da regra decimal, dependência temporal detalhada, influência da escala nas distâncias, comparação entre 5 e 6 atributos, McNemar (exploratório), análise de erros, custos hipotéticos e comparação com a versão anterior à regra decimal. Ela produz os mesmos dados, folds, hiperparâmetros, previsões e métricas principais, e o script atual não depende dela.
-
-A versão completa e as suas 27 evidências (16 gráficos, 10 CSVs e a referência histórica) estão preservadas no commit `043dd086129329c68e7f4c91b203b68821495eb1` (script em `analises_complementares/`, SHA-256 LF `1a9430eab80871f665f0e441ce67d40461f49f27c939fe49be6efce7566e1ec4`). Para reproduzi-la sem afetar esta cópia, com o ambiente virtual do projeto ativado (mesmas dependências):
-
-```powershell
-git worktree add ..\ocupacao_completa 043dd086129329c68e7f4c91b203b68821495eb1
-cd ..\ocupacao_completa
-python analises_complementares/ocupacao_inteligente_completo.py
-```
-
-## 6. Metodologia
-
-| Fase | O que é feito |
-| --- | --- |
-| ETL | Download condicional da UCI, leitura e consolidação de `datatest.txt` e `datatest2.txt` |
-| 01 — EDA | Dimensões, `info()`, `describe()`, avaliação de `date`, histogramas, classes e correlação de Pearson |
-| 02 — Data Prep | Regra de casas decimais, duplicidades, ausentes, imputação apenas simulada (média × mediana), boxplots e IQR |
-| 03 — Feature Engineering | `CO2_Light_Ratio = CO2 / (Light + 1)`, com verificação de ausentes antes do cálculo |
-| 04 — Divisão | Seis atributos (`date` fora de `X`); treino 80% (9.933) e teste 20% (2.484), `stratify=y`, `random_state=42`, antes de qualquer escalonamento |
-| 05 — StandardScaler | `fit_transform` só no treino e `transform` no teste, apenas para o KNN; Árvore sem escala |
-| 06 — Hiperparâmetros | K ∈ {3, 5, 7, 9, 11} e `max_depth` ∈ {3, 5, 10, None}; seleção por validação cruzada estratificada (5 folds) no treino; acurácia de treino e teste; validação temporal complementar |
-| 07 — Avaliação | Baseline `DummyClassifier`, matrizes de confusão, acurácia, precision, recall, F1, balanced accuracy e avaliação complementar no `datatraining.txt` |
+| Fase                      | O que é feito                                                                                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ETL                       | Download condicional da UCI, leitura e consolidação de `datatest.txt` e `datatest2.txt`                                                                                                  |
+| 01 - EDA                  | Dimensões, `info()`, `describe()`, avaliação de `date`, histogramas, classes e correlação de Pearson                                                                                |
+| 02 - Data Prep            | Regra de casas decimais, duplicidades, ausentes, imputação apenas simulada (média × mediana), boxplots e IQR                                                                               |
+| 03 - Feature Engineering | `CO2_Light_Ratio = CO2 / (Light + 1)`, com verificação de ausentes antes do cálculo                                                                                                       |
+| 04 - Divisão             | Seis atributos (`date` fora de `X`); treino 80% (9.933) e teste 20% (2.484), `stratify=y`, `random_state=42`, antes de qualquer escalonamento                                          |
+| 05 - StandardScaler       | `fit_transform` só no treino e `transform` no teste, apenas para o KNN; Árvore sem escala                                                                                                |
+| 06 - Hiperparâmetros     | K ∈ {3, 5, 7, 9, 11} e `max_depth` ∈ {3, 5, 10, None}; seleção por validação cruzada estratificada (5 folds) no treino; acurácia de treino e teste; validação temporal complementar |
+| 07 - Avaliação          | Baseline `DummyClassifier`, matrizes de confusão, acurácia, precision, recall, F1, balanced accuracy e avaliação complementar no `datatraining.txt`                                    |
 
 Princípios: nenhum registro removido, dados brutos preservados, transformações que aprendem com os dados ajustadas só no treino e hiperparâmetros escolhidos antes de consultar o teste.
 
-## 7. Principais resultados
+## 6. Principais resultados
 
 **EDA.** Classes desbalanceadas (75,67% desocupados). `Light` é o atributo mais associado à ocupação (correlação de 0,92), seguido de `Temperature` (0,58) e `CO2` (0,37). As escalas dos sensores vão de milésimos a milhares.
 
@@ -104,17 +91,17 @@ Princípios: nenhum registro removido, dados brutos preservados, transformaçõe
 
 **Hiperparâmetros** (acurácia):
 
-| Configuração | Treino | Validação cruzada | Teste |
-| --- | ---: | ---: | ---: |
-| **K = 3** | 99,57% | **99,17%** | 99,56% |
-| K = 5 | 99,47% | 99,16% | 99,56% |
-| K = 7 | 99,33% | 99,13% | 99,07% |
-| K = 9 | 99,21% | 99,11% | 99,03% |
-| K = 11 | 99,15% | 99,08% | 98,91% |
-| `max_depth` = 3 | 99,17% | 99,05% | 98,63% |
-| **`max_depth` = 5** | 99,28% | **99,07%** | 99,03% |
-| `max_depth` = 10 | 99,66% | 98,99% | 99,11% |
-| `max_depth` = None | 100,00% | 98,96% | 99,24% |
+| Configuração              |  Treino | Validação cruzada |  Teste |
+| --------------------------- | ------: | ------------------: | -----: |
+| **K = 3**             |  99,57% |    **99,17%** | 99,56% |
+| K = 5                       |  99,47% |              99,16% | 99,56% |
+| K = 7                       |  99,33% |              99,13% | 99,07% |
+| K = 9                       |  99,21% |              99,11% | 99,03% |
+| K = 11                      |  99,15% |              99,08% | 98,91% |
+| `max_depth` = 3           |  99,17% |              99,05% | 98,63% |
+| **`max_depth` = 5** |  99,28% |    **99,07%** | 99,03% |
+| `max_depth` = 10          |  99,66% |              98,99% | 99,11% |
+| `max_depth` = None        | 100,00% |              98,96% | 99,24% |
 
 K = 3 superou K = 5 por um único registro na validação cruzada. Na Árvore, a diferença entre treino e validação cruzada cresce com a profundidade (0,25 → 0,73 e 1,04 p.p.), um sinal de overfitting; no teste, as profundidades 10 e sem limite ficaram ligeiramente acima da 5, mas o teste não foi usado na seleção. Na validação temporal (`TimeSeriesSplit(5, gap=60)`), a média cai para 94,62% (KNN) e 87,27% (Árvore), sobretudo em um período sem registros de ambientes ocupados.
 
@@ -122,21 +109,21 @@ K = 3 superou K = 5 por um único registro na validação cruzada. Na Árvore, a
 
 **Avaliação final:**
 
-| Métrica | Dummy | KNN (K = 3) | Árvore (`max_depth` = 5) |
-| --- | ---: | ---: | ---: |
-| Acurácia no teste (2.484 registros) | 75,68% | **99,56%** | 99,03% |
-| Balanced accuracy | 50,00% | 99,54% | 99,14% |
-| Precision / recall (ocupado) | indefinida / 0% | 98,69% / 99,50% | 96,77% / 99,34% |
-| TN / FP / FN / TP | 1.880 / 0 / 604 / 0 | 1.872 / 8 / 3 / 601 | 1.860 / 20 / 4 / 600 |
-| `datatraining.txt` (8.143): acurácia | 78,77% | 95,71% | **98,13%** |
-| `datatraining.txt`: FP / FN | 0 / 1.729 | 235 / 114 | 134 / 18 |
+| Métrica                                |               Dummy |         KNN (K = 3) | Árvore (`max_depth` = 5) |
+| --------------------------------------- | ------------------: | ------------------: | --------------------------: |
+| Acurácia no teste (2.484 registros)    |              75,68% |    **99,56%** |                      99,03% |
+| Balanced accuracy                       |              50,00% |              99,54% |                      99,14% |
+| Precision / recall (ocupado)            |     indefinida / 0% |     98,69% / 99,50% |             96,77% / 99,34% |
+| TN / FP / FN / TP                       | 1.880 / 0 / 604 / 0 | 1.872 / 8 / 3 / 601 |        1.860 / 20 / 4 / 600 |
+| `datatraining.txt` (8.143): acurácia |              78,77% |              95,71% |            **98,13%** |
+| `datatraining.txt`: FP / FN           |           0 / 1.729 |           235 / 114 |                    134 / 18 |
 
 ![Matrizes de confusão](resultados/graficos/avaliacao_01_matrizes_confusao.png)
 ![Métricas](resultados/graficos/avaliacao_02_comparacao_metricas.png)
 
 Tabelas e previsões individuais: [`resultados/modelagem/`](resultados/modelagem/).
 
-## 8. Conclusão
+## 7. Conclusão
 
 **Vencedor acadêmico: KNN com K = 3.** Teve a maior acurácia no teste oficial (99,56% contra 99,03%), menos erros (11 contra 24), a melhor validação cruzada e a melhor média na validação temporal. As margens são pequenas.
 
@@ -144,7 +131,7 @@ Tabelas e previsões individuais: [`resultados/modelagem/`](resultados/modelagem
 
 **Nenhum dos modelos está validado para operação autônoma.** O projeto mostra potencial para automação predial, mas não mede economia de energia: não há estimativas de kWh, custos ou emissões.
 
-## 9. Limitações
+## 8. Limitações
 
 - Registros a cada minuto e divisão aleatória: o teste tem vizinhos quase idênticos no treino (96,10% a até 61 s) e tende a ser otimista.
 - Uma única sala, em fevereiro de 2015, com um só fim de semana na base principal; o `datatraining.txt` é um período intermediário da mesma coleta, não uma validação externa. Não houve validação independente em ambiente industrial.
@@ -156,7 +143,7 @@ Tabelas e previsões individuais: [`resultados/modelagem/`](resultados/modelagem
 
 Melhorias futuras: dados de outros ambientes e estações, validação em períodos futuros, sensores adicionais (movimento, portas, consumo elétrico) e medição de energia em um piloto supervisionado.
 
-## 10. Instalação e execução
+## 9. Instalação e execução
 
 Testado com Python 3.14.4 no Windows (PowerShell):
 
@@ -171,10 +158,9 @@ python ocupacao_inteligente.py
 
 O notebook [`ocupacao_inteligente.ipynb`](ocupacao_inteligente.ipynb) já traz as saídas e os gráficos e pode ser lido diretamente no GitHub. Para reexecutá-lo, abra-o no VS Code (extensão Jupyter), selecione o kernel da `.venv` e execute todas as células; o mesmo vale para as células de [`ocupacao_inteligente.py`](ocupacao_inteligente.py). Execute sempre a partir da raiz do repositório, pois os caminhos são relativos. Se faltarem arquivos em `dados/brutos/`, o script baixa o pacote oficial da UCI e extrai apenas os ausentes. A execução leva cerca de 10 segundos. Os arquivos gerados substituem os versionados por conteúdo idêntico.
 
-## 11. Referências
+## 10. Referências
 
-- Candanedo, L. (2016). *Occupancy Detection* [Dataset]. UCI Machine Learning Repository. <https://doi.org/10.24432/C5X01N>
+- Candanedo, L. (2016). *Occupancy Detection* [Dataset]. UCI Machine Learning Repository. [https://doi.org/10.24432/C5X01N](https://doi.org/10.24432/C5X01N)
 - Candanedo, L.; Feldheim, V. (2016). Accurate occupancy detection of an office room from light, temperature, humidity and CO2 measurements using statistical learning models. *Energy and Buildings*, 112.
-- Documento oficial do Projeto Avaliativo e materiais MUS01 e MUS02 do curso (uso local, não redistribuídos).
-- [scikit-learn — documentação](https://scikit-learn.org/stable/); repositórios didáticos [mapa-hard-skills](https://github.com/Desenvolvimento-IA-Analise-Preditiva-T1/mapa-hard-skills) e [scikit-learn-pipeline](https://github.com/Desenvolvimento-IA-Analise-Preditiva-T1/scikit-learn-pipeline).
-- Histórico de desenvolvimento: branches `feature/*`, `develop` e os pull requests do repositório; a versão anterior à regra decimal está no commit `c677cf69ac212cbf2ee2a55ba2d86f8b2532530a`.
+- [scikit-learn - documentação](https://scikit-learn.org/stable/)
+- Histórico de desenvolvimento: branches `feature/*`, `develop` e os pull requests do repositório.
