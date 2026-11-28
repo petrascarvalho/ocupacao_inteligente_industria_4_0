@@ -186,7 +186,9 @@ plt.show()
 #
 # Objetivo: preparar os dados para a modelagem, preservando todos os registros.
 #
-# A precisão decimal foi padronizada (decisão do projeto), mantendo a base consolidada original.
+# A precisão decimal de cada sensor foi padronizada na camada tratada para uniformizar a representação numérica
+# (decisão metodológica do projeto). A base consolidada mantém a precisão original e nenhum registro é removido;
+# o arredondamento pode perder informação e não representa a resolução física dos sensores.
 
 # %%
 casas_decimais = {"Temperature": 1, "Humidity": 2, "Light": 1, "CO2": 1, "HumidityRatio": 5}
@@ -551,10 +553,14 @@ print("\nMédia — KNN:", round(tabela_temporal["Acurácia KNN"].mean(), 6),
 # %% [markdown]
 # ### Interpretação dos hiperparâmetros
 #
-# - Selecionados: K = 3 e `max_depth` = 5. K = 3 superou K = 5 por um único registro.
-# - Overfitting: Árvore sem limite (100% no treino) e com profundidade 10.
-# - Estabilidade: KNN com K = 3, com treino e teste quase iguais (99,57% e 99,56%).
-# - Validação temporal: 94,62% (KNN) e 87,27% (Árvore), com queda em um fim de semana sem ocupação.
+# - Selecionados pela maior acurácia média na validação cruzada: K = 3 e `max_depth` = 5 (K = 3 superou K = 5 por um registro).
+# - Sinal de overfitting: na Árvore, o treino sobe com a profundidade (100% sem limite), mas a validação cruzada cai
+#   (99,07% → 98,99% e 98,96%); a diferença treino−validação passa de 0,25 para 0,73 e 1,04 p.p.
+# - No teste, as profundidades 10 e sem limite ficaram acima da 5 (99,11% e 99,24%, com 2 e 5 erros a menos),
+#   mas o teste não foi usado como critério de seleção.
+# - Estabilidade: no KNN, K = 3 tem treino e teste quase iguais (99,57% e 99,56%); na Árvore, a profundidade 5 tem
+#   o menor desvio entre folds (0,14 p.p.) e a menor diferença treino−teste (0,24 p.p.).
+# - Validação temporal: 94,62% (KNN) e 87,27% (Árvore), com queda em um período sem registros de ambientes ocupados (fold 3).
 
 # %% [markdown]
 # ## FASE 07 — Avaliação da Acurácia e Veredito Final
