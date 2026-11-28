@@ -2,11 +2,11 @@
 
 Pipeline de Ciência de Dados e Machine Learning que identifica a ocupação de salas a partir de sensores ambientais IoT, aplicado à automação predial e à eficiência energética.
 
-> **Status:** as sete fases estão implementadas e publicadas na branch `develop`. O notebook único executado e o merge na `main` são as etapas finais de entrega; até lá, a `main` contém apenas a estrutura inicial.
+> **Status:** as sete fases estão implementadas, e o notebook executado, [`ocupacao_inteligente.ipynb`](ocupacao_inteligente.ipynb), está publicado na branch `develop`. O merge na `main` é a etapa final de entrega; até lá, a `main` contém apenas a estrutura inicial.
 
 | Item | Informação |
 |---|---|
-| Projeto | Projeto de Integração de Dados com IA |
+| Projeto | Ocupação Inteligente — Indústria 4.0 (Projeto de Integração de Dados com IA) |
 | Autor | Petras Ruben Carvalho |
 | Curso | SCTEC Aperfeiçoar — Integração de IA com Dados |
 | Instituição | SENAI / SCTEC |
@@ -45,7 +45,8 @@ Python 3.14.4, pandas 3.0.2, NumPy 2.4.4, Matplotlib 3.10.9, Seaborn 0.13.2, sci
 
 ```text
 ocupacao_inteligente_industria_4_0/
-├── ocupacao_inteligente.py            # código do projeto (fonte do notebook de entrega)
+├── ocupacao_inteligente.ipynb         # notebook de entrega, com as saídas executadas
+├── ocupacao_inteligente.py            # mesmo código em células # %% (fonte do notebook)
 ├── requirements.txt
 ├── dados/
 │   ├── README.md                      # origem, licença, camadas e hashes
@@ -169,7 +170,7 @@ python -m pip install -r requirements.txt
 python ocupacao_inteligente.py
 ```
 
-No VS Code, também é possível selecionar o interpretador `.venv` e executar as células de [`ocupacao_inteligente.py`](ocupacao_inteligente.py) em ordem. Execute sempre a partir da raiz do repositório, pois os caminhos são relativos. Se faltarem arquivos em `dados/brutos/`, o script baixa o pacote oficial da UCI e extrai apenas os ausentes. A execução leva cerca de 10 segundos. Os arquivos gerados substituem os versionados por conteúdo idêntico.
+O notebook [`ocupacao_inteligente.ipynb`](ocupacao_inteligente.ipynb) já traz as saídas e os gráficos e pode ser lido diretamente no GitHub. Para reexecutá-lo, abra-o no VS Code (extensão Jupyter), selecione o kernel da `.venv` e execute todas as células; o mesmo vale para as células de [`ocupacao_inteligente.py`](ocupacao_inteligente.py). Execute sempre a partir da raiz do repositório, pois os caminhos são relativos. Se faltarem arquivos em `dados/brutos/`, o script baixa o pacote oficial da UCI e extrai apenas os ausentes. A execução leva cerca de 10 segundos. Os arquivos gerados substituem os versionados por conteúdo idêntico.
 
 ## 11. Referências
 
