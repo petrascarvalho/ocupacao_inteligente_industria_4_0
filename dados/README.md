@@ -56,15 +56,16 @@ Os arquivos são redistribuídos neste repositório nos termos da licença CC BY
 
 A consolidação de `datatest.txt` e `datatest2.txt` (12.417 registros) é uma escolha metodológica deste projeto, distinta do protocolo original de avaliação do conjunto de dados. A UCI descreve os três arquivos apenas como conjuntos "for training and testing"; a atribuição de papéis a cada arquivo é inferida pelos seus nomes. O período de `datatraining.txt` fica dentro do intervalo entre os dois arquivos consolidados, que permanece como uma descontinuidade temporal na base.
 
-## Bases derivadas
+## Camadas de dados
 
-| Etapa | Arquivo | Dimensões | Finalidade | Gerado por |
+| Camada | Arquivo | Dimensões | Precisão dos sensores | Etapa que gera |
 |---|---|---|---|---|
-| ETL | `consolidados/occupancy.csv` | 12.417 × 7 | Concatenação vertical de `datatest.txt` e `datatest2.txt`, com índice reiniciado | BLOCO 09 |
-| Fase 2 — Data Prep | `tratados/occupancy_tratado.csv` | 12.417 × 7 | Base validada (sem duplicatas integrais, ausentes ou infinitos; nenhum registro removido) e com a precisão decimal padronizada | BLOCOS 19.1 a 19.3 e 27 |
-| Fase 3 — Feature Engineering | `features/occupancy_features.csv` | 12.417 × 8 | Base tratada acrescida de `CO2_Light_Ratio = CO2 / (Light + 1)`, calculada com os atributos tratados | BLOCO 35 |
+| Dados brutos | `brutos/` (ZIP e três `.txt`) | — | Original | Fonte UCI |
+| Dados consolidados | `consolidados/occupancy.csv` | 12.417 × 7 | Original | ETL (concatenação de `datatest.txt` e `datatest2.txt`) |
+| Dados tratados | `tratados/occupancy_tratado.csv` | 12.417 × 7 | Padronizada pela regra decimal | Fase 02 — Data Prep |
+| Feature Engineering | `features/occupancy_features.csv` | 12.417 × 8 | Padronizada; `CO2_Light_Ratio = CO2 / (Light + 1)` recalculada com precisão integral | Fase 03 — Feature Engineering |
 
-Rastreabilidade: `brutos` → `consolidados` → `tratados` → `features`. Cada etapa parte de uma cópia independente da anterior e é validada com `pd.testing.assert_frame_equal(..., check_exact=True)`. Os 12.417 registros, a ordem, os índices, a coluna `date` e `Occupancy` (9.396 desocupados e 3.021 ocupados) são idênticos nas três bases. Os cinco sensores da base tratada e da base de features são exatamente os da base consolidada arredondados pela regra abaixo; por isso, **o CSV tratado não é mais idêntico ao consolidado**, que permanece como cópia rastreável da precisão original das fontes.
+Rastreabilidade: `brutos` → `consolidados` → `tratados` → `features`. Cada etapa parte de uma cópia independente da anterior e é validada com `check_exact=True`. Registros, ordem, índices, `date` e `Occupancy` (9.396 desocupados e 3.021 ocupados) são idênticos em todas as camadas; nenhum registro foi removido. Por causa da regra decimal, **o CSV tratado não é idêntico ao consolidado**, que permanece como cópia rastreável da precisão original.
 
 ## Precisão numérica
 
@@ -78,10 +79,10 @@ Rastreabilidade: `brutos` → `consolidados` → `tratados` → `features`. Cada
 | `CO2` | 1 | 0,05 ppm |
 | `HumidityRatio` | 5 | 0,000005 kg/kg |
 
-- A regra é uma decisão metodológica do projeto (não uma exigência do enunciado), aplicada com `df.round(casas_decimais)` somente às cinco colunas. `date` e `Occupancy` não são alterados. Os arquivos brutos e o CSV consolidado mantêm a precisão original.
+- Decisão metodológica do projeto (não exigida pelo enunciado), aplicada com `df.round(casas_decimais)` somente às cinco colunas; `date` e `Occupancy` não são alterados.
 - O arredondamento tem perda potencial de informação. A resolução física dos sensores não está documentada pela fonte, e a regra não a representa. Os empates seguem o `numpy.round` (meio-par sobre o valor binário armazenado).
-- Validação: todas as alterações ficaram dentro dos limites acima; a regra é idempotente; nenhum ausente, infinito ou zero novo foi criado. Valores modificados: `Temperature` 56,74%, `Humidity` 29,86%, `Light` 6,89%, `CO2` 27,19% e `HumidityRatio` 100%. A auditoria completa está em `resultados/modelagem/auditoria_precisao_decimal.csv`.
-- Cardinalidade (valores distintos, base consolidada → base tratada): `Temperature` 444 → 50 (−88,74%), `Humidity` 1.815 → 1.134 (−37,52%), `Light` 1.439 → 1.424 (−1,04%), `CO2` 4.262 → 4.114 (−3,47%) e `HumidityRatio` 6.220 → 250 (−95,98%). As repetições de vetores dos cinco sensores passaram de 571 para 603, sem nenhum vetor associado a classes diferentes, e nenhum registro foi excluído.
+- Validação: alterações dentro dos limites acima, regra idempotente e nenhum ausente, infinito ou zero novo. Valores modificados: `Temperature` 56,74%, `Humidity` 29,86%, `Light` 6,89%, `CO2` 27,19% e `HumidityRatio` 100% (auditoria em `resultados/modelagem/auditoria_precisao_decimal.csv`).
+- Valores distintos (consolidada → tratada): `Temperature` 444 → 50, `Humidity` 1.815 → 1.134, `Light` 1.439 → 1.424, `CO2` 4.262 → 4.114 e `HumidityRatio` 6.220 → 250. As repetições de vetores dos cinco sensores passaram de 571 para 603, sem nenhum vetor associado a classes diferentes.
 
 ### Gravação e leitura
 
