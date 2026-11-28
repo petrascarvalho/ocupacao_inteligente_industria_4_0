@@ -2,20 +2,28 @@
 
 Pipeline de Ciência de Dados e Machine Learning que identifica a ocupação de salas a partir de sensores ambientais IoT, aplicado à automação predial e à eficiência energética.
 
-> **Status:** as sete fases estão implementadas. O notebook único executado e o merge na `main` são as etapas finais de entrega; até lá, a `main` contém apenas a estrutura inicial.
+> **Status:** as sete fases estão implementadas e publicadas na branch `develop`. O notebook único executado e o merge na `main` são as etapas finais de entrega; até lá, a `main` contém apenas a estrutura inicial.
 
 | Item | Informação |
 |---|---|
+| Projeto | Projeto de Integração de Dados com IA |
 | Autor | Petras Ruben Carvalho |
-| Curso | SCTEC Aperfeiçoar — Integração de IA com Dados (SENAI/SC) |
+| Curso | SCTEC Aperfeiçoar — Integração de IA com Dados |
+| Instituição | SENAI / SCTEC |
 | Professor | Felipe Rodrigues Souza |
 | Entrega | AVA, até 30/11/2026 às 22h |
 
 ## 1. Objetivo
 
-Um complexo industrial precisa saber se salas técnicas e escritórios estão ocupados, para automatizar o desligamento de iluminação e climatização. O projeto compara dois classificadores — **KNN** e **Árvore de Decisão** — na previsão de `Occupancy` (0 = desocupado, 1 = ocupado), com a acurácia como métrica principal.
+Um complexo industrial precisa saber se salas técnicas e escritórios estão ocupados, para automatizar o desligamento de iluminação e climatização. O projeto compara dois classificadores — **KNN** e **Árvore de Decisão** — na previsão de `Occupancy` (0 = desocupado, 1 = ocupado) a partir de sensores ambientais, com a acurácia como métrica principal.
 
-O trabalho é experimental: não há integração com equipamentos nem medição de economia de energia.
+O trabalho é experimental: mostra se a classificação é viável para apoiar a automação, mas não há integração com equipamentos, implantação nem medição de economia de energia.
+
+```mermaid
+flowchart LR
+    A[Sensores IoT<br>UCI] --> B[ETL] --> C[EDA] --> D[Data Prep] --> E[Feature<br>Engineering]
+    E --> F[Divisão<br>80/20] --> G[StandardScaler<br>só KNN] --> H[Hiperparâmetros] --> I[Avaliação<br>e veredito]
+```
 
 ## 2. Dataset
 
@@ -31,7 +39,7 @@ Atributos: `Temperature` (°C), `Humidity` (%), `Light` (lux), `CO2` (ppm), `Hum
 
 ## 3. Tecnologias
 
-Python 3.14.4, pandas 3.0.2, NumPy 2.4.4, Matplotlib 3.10.9, Seaborn 0.13.2, scikit-learn 1.8.0, SciPy 1.18.1 e ipykernel 7.2.0, fixados em [`requirements.txt`](requirements.txt). Desenvolvimento no VS Code com células `# %%`, versionamento com Git e GitHub.
+Python 3.14.4, pandas 3.0.2, NumPy 2.4.4, Matplotlib 3.10.9, Seaborn 0.13.2, scikit-learn 1.8.0, SciPy 1.18.1 e ipykernel 7.2.0, fixados em [`requirements.txt`](requirements.txt). Desenvolvimento no VS Code com células `# %%` (executáveis como notebook Jupyter), versionamento com Git e GitHub.
 
 ## 4. Estrutura do repositório
 
@@ -60,7 +68,7 @@ ocupacao_inteligente_industria_4_0/
 | Versão | Arquivo | Finalidade | Produz |
 |---|---|---|---|
 | **Acadêmica** | `ocupacao_inteligente.py` | Atender ao enunciado de forma direta e didática; origem do notebook de entrega | As três bases de dados, 8 gráficos e 5 CSVs em `resultados/*/academico/` |
-| Completa | `analises_complementares/ocupacao_inteligente_completo.py` | Preservar as auditorias, a dependência temporal detalhada, a comparação de atributos, o McNemar e a comparação histórica | As mesmas bases, 16 gráficos e 10 CSVs em `resultados/graficos/` e `resultados/modelagem/` |
+| Completa | `analises_complementares/ocupacao_inteligente_completo.py` | Preservar as auditorias, a dependência temporal detalhada, a comparação de atributos, o McNemar (exploratório) e a comparação histórica | As mesmas bases, 16 gráficos e 10 CSVs em `resultados/graficos/` e `resultados/modelagem/` |
 
 As duas versões produzem os mesmos dados, índices, folds, hiperparâmetros, previsões e métricas principais. A versão acadêmica é independente: não lê nada produzido pela versão completa. Detalhes em [analises_complementares/README.md](analises_complementares/README.md).
 
@@ -70,9 +78,9 @@ As duas versões produzem os mesmos dados, índices, folds, hiperparâmetros, pr
 |---|---|
 | ETL | Download condicional da UCI, leitura e consolidação de `datatest.txt` e `datatest2.txt` |
 | 01 — EDA | Dimensões, `info()`, `describe()`, avaliação de `date`, histogramas, classes e correlação de Pearson |
-| 02 — Data Prep | Regra de casas decimais, duplicidades, ausentes, simulação de imputação (média × mediana), boxplots e IQR |
+| 02 — Data Prep | Regra de casas decimais, duplicidades, ausentes, imputação apenas simulada (média × mediana), boxplots e IQR |
 | 03 — Feature Engineering | `CO2_Light_Ratio = CO2 / (Light + 1)`, com verificação de ausentes antes do cálculo |
-| 04 — Divisão | Treino 80% e teste 20%, `stratify=y`, `random_state=42`, antes de qualquer escalonamento |
+| 04 — Divisão | Seis atributos (`date` fora de `X`); treino 80% (9.933) e teste 20% (2.484), `stratify=y`, `random_state=42`, antes de qualquer escalonamento |
 | 05 — StandardScaler | `fit_transform` só no treino e `transform` no teste, apenas para o KNN; Árvore sem escala |
 | 06 — Hiperparâmetros | K ∈ {3, 5, 7, 9, 11} e `max_depth` ∈ {3, 5, 10, None}; seleção por validação cruzada estratificada (5 folds) no treino; acurácia de treino e teste; validação temporal complementar |
 | 07 — Avaliação | Baseline `DummyClassifier`, matrizes de confusão, acurácia, precision, recall, F1, balanced accuracy e avaliação complementar no `datatraining.txt` |
@@ -87,7 +95,7 @@ Princípios: nenhum registro removido, dados brutos preservados, transformaçõe
 ![Classes](resultados/graficos/academico/eda_02_distribuicao_occupancy.png)
 ![Correlação](resultados/graficos/academico/eda_03_correlacao_pearson.png)
 
-**Data Prep.** Sem duplicatas nem ausentes. Na simulação, a média foi usada em `Humidity` (quase simétrica) e a mediana em `CO2` (assimétrica à direita). Os potenciais outliers (447 em `Temperature`, 7 em `Light` e 992 em `CO2`) são fisicamente plausíveis e foram mantidos.
+**Data Prep.** Os 12.417 registros foram mantidos: não há duplicatas integrais nem ausentes, e nenhum valor foi imputado na base real. Na simulação, a média foi usada em `Humidity` (quase simétrica) e a mediana em `CO2` (assimétrica à direita). Os potenciais outliers (447 em `Temperature`, 7 em `Light` e 992 em `CO2`) são fisicamente plausíveis e foram mantidos.
 
 ![Boxplots](resultados/graficos/academico/dp_01_boxplots.png)
 
@@ -139,31 +147,33 @@ Tabelas e previsões individuais: [`resultados/modelagem/academico/`](resultados
 
 ## 9. Limitações
 
-- Registros a cada minuto: o teste tem vizinhos quase idênticos no treino (96,10% a até 61 s) e tende a ser otimista.
-- Uma única sala, em fevereiro de 2015, com um só fim de semana na base principal; o `datatraining.txt` é da mesma coleta e não é uma validação externa.
-- Classes desbalanceadas e forte dependência de `Light`, que sofre interferência da luz natural e seria afetada pelo próprio sistema.
+- Registros a cada minuto e divisão aleatória: o teste tem vizinhos quase idênticos no treino (96,10% a até 61 s) e tende a ser otimista.
+- Uma única sala, em fevereiro de 2015, com um só fim de semana na base principal; o `datatraining.txt` é um período intermediário da mesma coleta, não uma validação externa. Não houve validação independente em ambiente industrial.
+- Classes desbalanceadas e forte dependência de `Light`, que sofre interferência da luz natural e seria afetada pelo próprio sistema (retroalimentação: apagar a luz tende a manter a previsão "desocupado").
+- `CO2_Light_Ratio` não mostrou ganho preditivo consistente; foi mantida por fazer parte do fluxo exigido.
 - O teste foi consultado na Fase 06, por exigência do enunciado.
-- A regra de casas decimais foi adotada depois de uma primeira avaliação completa; com a precisão original, a seleção era K = 5 (99,40% no teste), e a Árvore teve as mesmas previsões nas duas versões. A comparação é uma análise de sensibilidade posterior.
+- A regra de casas decimais foi adotada depois de uma primeira avaliação completa, com teste e `datatraining.txt` já consultados; com a precisão original, a seleção era K = 5 (99,40% no teste), e a Árvore teve as mesmas previsões nas duas versões. A comparação é uma análise de sensibilidade posterior.
+- Não há medição de consumo: nenhum resultado indica economia de energia.
 
 Melhorias futuras: dados de outros ambientes e estações, validação em períodos futuros, sensores adicionais (movimento, portas, consumo elétrico) e medição de energia em um piloto supervisionado.
 
 ## 10. Instalação e execução
 
+Testado com Python 3.14.4 no Windows (PowerShell). Enquanto a `main` não recebe a versão final, use a branch `develop`:
+
 ```powershell
 git clone https://github.com/petrascarvalho/ocupacao_inteligente_industria_4_0.git
 cd ocupacao_inteligente_industria_4_0
 git switch develop
-py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python ocupacao_inteligente.py
 ```
 
-No VS Code, selecione o interpretador `.venv` e execute as células de [`ocupacao_inteligente.py`](ocupacao_inteligente.py) em ordem, ou rode pelo terminal, a partir da raiz do repositório:
+No VS Code, também é possível selecionar o interpretador `.venv` e executar as células de [`ocupacao_inteligente.py`](ocupacao_inteligente.py) em ordem. Execute sempre a partir da raiz do repositório, pois os caminhos são relativos. Se faltarem arquivos em `dados/brutos/`, o script baixa o pacote oficial da UCI e extrai apenas os ausentes. A execução leva cerca de 10 segundos.
 
-```powershell
-.\.venv\Scripts\python.exe ocupacao_inteligente.py
-```
-
-Se faltarem arquivos em `dados/brutos/`, o script baixa o pacote oficial da UCI e extrai apenas os ausentes. A execução leva cerca de 10 segundos. A versão completa é executada da mesma forma, também a partir da raiz: `python analises_complementares/ocupacao_inteligente_completo.py` (cerca de 35 segundos).
+A versão completa (cerca de 35 segundos) roda com `python analises_complementares/ocupacao_inteligente_completo.py`, também a partir da raiz; como ela regrava os resultados históricos, prefira executá-la em uma cópia do projeto.
 
 ## 11. Referências
 
@@ -171,4 +181,4 @@ Se faltarem arquivos em `dados/brutos/`, o script baixa o pacote oficial da UCI 
 - Candanedo, L.; Feldheim, V. (2016). Accurate occupancy detection of an office room from light, temperature, humidity and CO2 measurements using statistical learning models. *Energy and Buildings*, 112.
 - Documento oficial do Projeto Avaliativo e materiais MUS01 e MUS02 do curso (uso local, não redistribuídos).
 - [scikit-learn — documentação](https://scikit-learn.org/stable/); repositórios didáticos [mapa-hard-skills](https://github.com/Desenvolvimento-IA-Analise-Preditiva-T1/mapa-hard-skills) e [scikit-learn-pipeline](https://github.com/Desenvolvimento-IA-Analise-Preditiva-T1/scikit-learn-pipeline).
-- Histórico de desenvolvimento: branches `feature/*` e pull requests #1 a #11 do repositório; a versão anterior à regra decimal está no commit `c677cf69ac212cbf2ee2a55ba2d86f8b2532530a`.
+- Histórico de desenvolvimento: branches `feature/*` e pull requests #1 a #12 do repositório; a versão anterior à regra decimal está no commit `c677cf69ac212cbf2ee2a55ba2d86f8b2532530a`.
