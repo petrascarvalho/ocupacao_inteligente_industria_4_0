@@ -1,6 +1,6 @@
 # %% [markdown]
 # # PROJETO DE INTEGRAÇÃO DE DADOS COM IA
-# ## Ocupação Inteligente — Indústria 4.0
+# ## Ocupação Inteligente - Indústria 4.0
 #
 # - **Autor:** Petras Ruben Carvalho.
 # - **Professor:** Felipe Rodrigues Souza.
@@ -94,7 +94,7 @@ pd.testing.assert_frame_equal(df, df_consolidado, check_exact=True)
 print("datatest.txt:", df1.shape, "| datatest2.txt:", df2.shape, "| consolidada:", df_consolidado.shape)
 
 # %% [markdown]
-# ## FASE 01 — Análise Exploratória de Dados
+# ## FASE 01 - Análise Exploratória de Dados
 #
 # Objetivo: identificar padrões, distribuições e correlações na base consolidada.
 
@@ -182,7 +182,7 @@ plt.show()
 # - Correlação não indica causalidade.
 
 # %% [markdown]
-# ## FASE 02 — Limpeza e Tratamento de Dados
+# ## FASE 02 - Limpeza e Tratamento de Dados
 #
 # Objetivo: preparar os dados para a modelagem, preservando todos os registros.
 #
@@ -337,7 +337,7 @@ print("Base tratada exportada e validada:", caminho_tratado, df_tratado.shape)
 # - Todos os 12.417 registros e as classes foram preservados.
 
 # %% [markdown]
-# ## FASE 03 — Feature Engineering
+# ## FASE 03 - Feature Engineering
 #
 # Objetivo: relacionar CO2 e luminosidade em `CO2_Light_Ratio = CO2 / (Light + 1)`.
 #
@@ -392,7 +392,7 @@ print("Base de Feature Engineering exportada e validada:", caminho_features, df_
 # - Não foi demonstrado ganho preditivo consistente; a variável segue no fluxo exigido.
 
 # %% [markdown]
-# ## FASE 04 — Divisão e Balanceamento dos Dados
+# ## FASE 04 - Divisão e Balanceamento dos Dados
 #
 # Divisão estratificada de 80% para treino e 20% para teste, preservando a proporção das classes.
 # A divisão ocorre antes do escalonamento para evitar Data Leakage.
@@ -417,7 +417,7 @@ print(pd.DataFrame({
 }, index=["Base", "Treino", "Teste"]).round(4))
 
 # %% [markdown]
-# ## FASE 05 — Escalonamento de Variáveis (StandardScaler)
+# ## FASE 05 - Escalonamento de Variáveis (StandardScaler)
 #
 # Padronização dos atributos para o KNN, que usa distâncias.
 # Ajuste somente no treino (`fit_transform`) e `transform` no teste, para evitar Data Leakage.
@@ -446,7 +446,7 @@ print("\nTransformação inversa reconstrói o treino:", True)
 # - Após a padronização, todos os atributos passam a contribuir para a distância.
 
 # %% [markdown]
-# ## FASE 06 — Ajuste de Hiperparâmetros e Combate ao Overfitting
+# ## FASE 06 - Ajuste de Hiperparâmetros e Combate ao Overfitting
 #
 # KNN com K = 3, 5, 7, 9 e 11 (Pipeline com StandardScaler); Árvore com `max_depth` = 3, 5, 10 e None.
 # Seleção por validação cruzada estratificada (5 folds) somente no treino, antes de consultar o teste.
@@ -563,7 +563,7 @@ print("\nMédia — KNN:", round(tabela_temporal["Acurácia KNN"].mean(), 6),
 # - Validação temporal: 94,62% (KNN) e 87,27% (Árvore), com queda em um período sem registros de ambientes ocupados (fold 3).
 
 # %% [markdown]
-# ## FASE 07 — Avaliação da Acurácia e Veredito Final
+# ## FASE 07 - Avaliação da Acurácia e Veredito Final
 #
 # Objetivo: comparar os modelos selecionados no teste, junto com um baseline (`DummyClassifier`).
 #
