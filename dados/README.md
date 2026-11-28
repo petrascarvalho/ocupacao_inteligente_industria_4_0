@@ -61,11 +61,11 @@ A consolidação de `datatest.txt` e `datatest2.txt` (12.417 registros) é uma e
 | Camada | Arquivo | Dimensões | Precisão dos sensores | Etapa que gera |
 |---|---|---|---|---|
 | Dados brutos | `brutos/` (ZIP e três `.txt`) | — | Original | Fonte UCI |
-| Dados consolidados | `consolidados/occupancy.csv` | 12.417 × 7 | Original | ETL (concatenação de `datatest.txt` e `datatest2.txt`) |
-| Dados tratados | `tratados/occupancy_tratado.csv` | 12.417 × 7 | Padronizada pela regra decimal | Fase 02 — Data Prep |
-| Feature Engineering | `features/occupancy_features.csv` | 12.417 × 8 | Padronizada; `CO2_Light_Ratio = CO2 / (Light + 1)` recalculada com precisão integral | Fase 03 — Feature Engineering |
+| Dados consolidados | `processados/occupancy.csv` | 12.417 × 7 | Original | ETL (concatenação de `datatest.txt` e `datatest2.txt`) |
+| Dados tratados | `processados/occupancy_tratado.csv` | 12.417 × 7 | Padronizada pela regra decimal | Fase 02 — Data Prep |
+| Feature Engineering | `processados/occupancy_features.csv` | 12.417 × 8 | Padronizada; `CO2_Light_Ratio = CO2 / (Light + 1)` recalculada com precisão integral | Fase 03 — Feature Engineering |
 
-Rastreabilidade: `brutos` → `consolidados` → `tratados` → `features`. Cada etapa parte de uma cópia independente da anterior e é validada com `check_exact=True`. Registros, ordem, índices, `date` e `Occupancy` (9.396 desocupados e 3.021 ocupados) são idênticos em todas as camadas; nenhum registro foi removido. Por causa da regra decimal, **o CSV tratado não é idêntico ao consolidado**, que permanece como cópia rastreável da precisão original.
+Rastreabilidade: `brutos/` → `processados/occupancy.csv` → `occupancy_tratado.csv` → `occupancy_features.csv`. Cada etapa parte de uma cópia independente da anterior e é validada com `check_exact=True`. Registros, ordem, índices, `date` e `Occupancy` (9.396 desocupados e 3.021 ocupados) são idênticos em todas as camadas; nenhum registro foi removido. Por causa da regra decimal, **o CSV tratado não é idêntico ao consolidado**, que permanece como cópia rastreável da precisão original.
 
 ## Precisão numérica
 
@@ -81,7 +81,7 @@ Rastreabilidade: `brutos` → `consolidados` → `tratados` → `features`. Cada
 
 - Decisão metodológica do projeto (não exigida pelo enunciado), aplicada com `df.round(casas_decimais)` somente às cinco colunas; `date` e `Occupancy` não são alterados.
 - O arredondamento tem perda potencial de informação. A resolução física dos sensores não está documentada pela fonte, e a regra não a representa. Os empates seguem o `numpy.round` (meio-par sobre o valor binário armazenado).
-- Validação: alterações dentro dos limites acima, regra idempotente e nenhum ausente, infinito ou zero novo. Valores modificados: `Temperature` 56,74%, `Humidity` 29,86%, `Light` 6,89%, `CO2` 27,19% e `HumidityRatio` 100% (auditoria em `resultados/modelagem/auditoria_precisao_decimal.csv`).
+- Validação: alterações dentro dos limites acima, regra idempotente e nenhum ausente, infinito ou zero novo. Valores modificados: `Temperature` 56,74%, `Humidity` 29,86%, `Light` 6,89%, `CO2` 27,19% e `HumidityRatio` 100% (auditoria detalhada na versão completa arquivada; ver o README principal).
 - Valores distintos (consolidada → tratada): `Temperature` 444 → 50, `Humidity` 1.815 → 1.134, `Light` 1.439 → 1.424, `CO2` 4.262 → 4.114 e `HumidityRatio` 6.220 → 250. As repetições de vetores dos cinco sensores passaram de 571 para 603, sem nenhum vetor associado a classes diferentes.
 
 ### Gravação e leitura
@@ -97,8 +97,8 @@ Os arquivos de `dados/brutos/` não sofrem conversão (`-text` no `.gitattribute
 
 | Arquivo | LF (repositório) | CRLF (cópia de trabalho no Windows) |
 |---|---|---|
-| `consolidados/occupancy.csv` | 834.283 bytes — `dc3f3b9a13fa4c196607e6f4b0e493a4f0c4da143405c720ad836585cafe9cf1` | 846.701 bytes — `f8bcd8125b4276c38012986cf9991689b61cd3ab6014864fc7c122cfd5e4eb10` |
-| `tratados/occupancy_tratado.csv` | 643.833 bytes — `652b798caab41321240517c1ec362c666a4db5646e68b371d129ceedc3b5a4db` | 656.251 bytes — `6b9200ba3aac68b308147bb8f1eb6d2eda28002cab0cd286e082120af125d167` |
-| `features/occupancy_features.csv` | 775.288 bytes — `20c7cdf9fa1d984cebce9f9d054a62cb22f5435ced6d82dce6d64202bfda801d` | 787.706 bytes — `17737744d759981c2cbaa020e2617ea1b65ddfcb3fc90c085751c0b44f06e718` |
+| `processados/occupancy.csv` | 834.283 bytes — `dc3f3b9a13fa4c196607e6f4b0e493a4f0c4da143405c720ad836585cafe9cf1` | 846.701 bytes — `f8bcd8125b4276c38012986cf9991689b61cd3ab6014864fc7c122cfd5e4eb10` |
+| `processados/occupancy_tratado.csv` | 643.833 bytes — `652b798caab41321240517c1ec362c666a4db5646e68b371d129ceedc3b5a4db` | 656.251 bytes — `6b9200ba3aac68b308147bb8f1eb6d2eda28002cab0cd286e082120af125d167` |
+| `processados/occupancy_features.csv` | 775.288 bytes — `20c7cdf9fa1d984cebce9f9d054a62cb22f5435ced6d82dce6d64202bfda801d` | 787.706 bytes — `17737744d759981c2cbaa020e2617ea1b65ddfcb3fc90c085751c0b44f06e718` |
 
 Os valores lidos pelo pandas são idênticos nas duas formas.
