@@ -2,12 +2,13 @@
 # # PROJETO DE INTEGRAÇÃO DE DADOS COM IA
 # ## Ocupação Inteligente — Indústria 4.0
 #
-# Autor: Petras Ruben Carvalho
-# Professor: Felipe Rodrigues Souza
-# Instituição: SENAI / SCTEC
+# - **Autor:** Petras Ruben Carvalho.
+# - **Professor:** Felipe Rodrigues Souza.
+# - **Instituição:** SENAI / SCTEC.
 #
-# Objetivo: prever a ocupação de salas (`Occupancy`) com sensores IoT, comparando KNN e Árvore de Decisão.
-# Base: Occupancy Detection (UCI, CC BY 4.0) — `datatest.txt` + `datatest2.txt` = 12.417 registros.
+# **Objetivo:** prever a ocupação de salas (`Occupancy`) com sensores IoT, comparando KNN e Árvore de Decisão.
+#
+# **Base:** Occupancy Detection (UCI, CC BY 4.0) — `datatest.txt` + `datatest2.txt` = 12.417 registros.
 
 # %% [markdown]
 # ## PREPARAÇÃO INICIAL E ETL
@@ -184,6 +185,7 @@ plt.show()
 # ## FASE 02 — Limpeza e Tratamento de Dados
 #
 # Objetivo: preparar os dados para a modelagem, preservando todos os registros.
+#
 # A precisão decimal foi padronizada (decisão do projeto), mantendo a base consolidada original.
 
 # %%
@@ -336,6 +338,7 @@ print("Base tratada exportada e validada:", caminho_tratado, df_tratado.shape)
 # ## FASE 03 — Feature Engineering
 #
 # Objetivo: relacionar CO2 e luminosidade em `CO2_Light_Ratio = CO2 / (Light + 1)`.
+#
 # A constante +1 evita a divisão por zero. O cálculo não usa o alvo.
 
 # %%
@@ -391,6 +394,7 @@ print("Base de Feature Engineering exportada e validada:", caminho_features, df_
 #
 # Divisão estratificada de 80% para treino e 20% para teste, preservando a proporção das classes.
 # A divisão ocorre antes do escalonamento para evitar Data Leakage.
+#
 # Limitação: registros vizinhos no tempo ficam em treino e teste, tornando o teste otimista.
 
 # %%
@@ -556,6 +560,7 @@ print("\nMédia — KNN:", round(tabela_temporal["Acurácia KNN"].mean(), 6),
 # ## FASE 07 — Avaliação da Acurácia e Veredito Final
 #
 # Objetivo: comparar os modelos selecionados no teste, junto com um baseline (`DummyClassifier`).
+#
 # Falso positivo mantém o ambiente ligado sem ninguém; falso negativo o desliga com pessoas.
 
 # %%
@@ -656,6 +661,7 @@ print("Resultados exportados em:", pasta_resultados)
 # - Nenhum modelo está validado para operação autônoma.
 # - O projeto não mede economia de energia.
 # - Limitações: uma única sala, dependência temporal, classes desbalanceadas e forte dependência de `Light`.
+# - Os modelos ainda não foram submetidos à validação industrial independente.
 
 # %% [markdown]
 # ### Nota sobre a precisão decimal

@@ -2,10 +2,10 @@
 
 Pipeline de Ciência de Dados e Machine Learning que identifica a ocupação de salas a partir de sensores ambientais IoT, aplicado à automação predial e à eficiência energética.
 
-> **Status:** as sete fases estão implementadas, e o notebook executado, [`ocupacao_inteligente.ipynb`](ocupacao_inteligente.ipynb), está publicado na branch `develop`. O merge na `main` é a etapa final de entrega; até lá, a `main` contém apenas a estrutura inicial.
+> **Status:** versão final publicada na branch `main`, com as sete fases implementadas e o notebook executado em [`ocupacao_inteligente.ipynb`](ocupacao_inteligente.ipynb).
 
 | Item | Informação |
-|---|---|
+| --- | --- |
 | Projeto | Ocupação Inteligente — Indústria 4.0 (Projeto de Integração de Dados com IA) |
 | Autor | Petras Ruben Carvalho |
 | Curso | SCTEC Aperfeiçoar — Integração de IA com Dados |
@@ -30,7 +30,7 @@ flowchart LR
 **Occupancy Detection** — Luis Candanedo (2016), UCI Machine Learning Repository. DOI [10.24432/C5X01N](https://doi.org/10.24432/C5X01N). Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Arquivo | Registros | Período (2015) | Uso |
-|---|---:|---|---|
+| --- | ---: | --- | --- |
 | `datatest.txt` | 2.665 | 02/02 a 04/02 | Base principal |
 | `datatest2.txt` | 9.752 | 11/02 a 18/02 | Base principal |
 | `datatraining.txt` | 8.143 | 04/02 a 10/02 | Somente avaliação complementar |
@@ -74,7 +74,7 @@ python analises_complementares/ocupacao_inteligente_completo.py
 ## 6. Metodologia
 
 | Fase | O que é feito |
-|---|---|
+| --- | --- |
 | ETL | Download condicional da UCI, leitura e consolidação de `datatest.txt` e `datatest2.txt` |
 | 01 — EDA | Dimensões, `info()`, `describe()`, avaliação de `date`, histogramas, classes e correlação de Pearson |
 | 02 — Data Prep | Regra de casas decimais, duplicidades, ausentes, imputação apenas simulada (média × mediana), boxplots e IQR |
@@ -105,7 +105,7 @@ Princípios: nenhum registro removido, dados brutos preservados, transformaçõe
 **Hiperparâmetros** (acurácia):
 
 | Configuração | Treino | Validação cruzada | Teste |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | **K = 3** | 99,57% | **99,17%** | 99,56% |
 | K = 5 | 99,47% | 99,16% | 99,56% |
 | K = 7 | 99,33% | 99,13% | 99,07% |
@@ -123,7 +123,7 @@ K = 3 superou K = 5 por um único registro na validação cruzada. O overfitting
 **Avaliação final:**
 
 | Métrica | Dummy | KNN (K = 3) | Árvore (`max_depth` = 5) |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | Acurácia no teste (2.484 registros) | 75,68% | **99,56%** | 99,03% |
 | Balanced accuracy | 50,00% | 99,54% | 99,14% |
 | Precision / recall (ocupado) | indefinida / 0% | 98,69% / 99,50% | 96,77% / 99,34% |
@@ -158,12 +158,11 @@ Melhorias futuras: dados de outros ambientes e estações, validação em perío
 
 ## 10. Instalação e execução
 
-Testado com Python 3.14.4 no Windows (PowerShell). Enquanto a `main` não recebe a versão final, use a branch `develop`:
+Testado com Python 3.14.4 no Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/petrascarvalho/ocupacao_inteligente_industria_4_0.git
 cd ocupacao_inteligente_industria_4_0
-git switch develop
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -178,4 +177,4 @@ O notebook [`ocupacao_inteligente.ipynb`](ocupacao_inteligente.ipynb) já traz a
 - Candanedo, L.; Feldheim, V. (2016). Accurate occupancy detection of an office room from light, temperature, humidity and CO2 measurements using statistical learning models. *Energy and Buildings*, 112.
 - Documento oficial do Projeto Avaliativo e materiais MUS01 e MUS02 do curso (uso local, não redistribuídos).
 - [scikit-learn — documentação](https://scikit-learn.org/stable/); repositórios didáticos [mapa-hard-skills](https://github.com/Desenvolvimento-IA-Analise-Preditiva-T1/mapa-hard-skills) e [scikit-learn-pipeline](https://github.com/Desenvolvimento-IA-Analise-Preditiva-T1/scikit-learn-pipeline).
-- Histórico de desenvolvimento: branches `feature/*` e pull requests #1 a #12 do repositório; a versão anterior à regra decimal está no commit `c677cf69ac212cbf2ee2a55ba2d86f8b2532530a`.
+- Histórico de desenvolvimento: branches `feature/*`, `develop` e os pull requests do repositório; a versão anterior à regra decimal está no commit `c677cf69ac212cbf2ee2a55ba2d86f8b2532530a`.
