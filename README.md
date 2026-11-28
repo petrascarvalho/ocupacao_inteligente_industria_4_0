@@ -116,7 +116,7 @@ Princípios: nenhum registro removido, dados brutos preservados, transformaçõe
 | `max_depth` = 10 | 99,66% | 98,99% | 99,11% |
 | `max_depth` = None | 100,00% | 98,96% | 99,24% |
 
-K = 3 superou K = 5 por um único registro na validação cruzada. O overfitting é mais claro na Árvore sem limite e com profundidade 10. Na validação temporal (`TimeSeriesSplit(5, gap=60)`), a média cai para 94,62% (KNN) e 87,27% (Árvore), sobretudo em um fim de semana sem ocupação.
+K = 3 superou K = 5 por um único registro na validação cruzada. Na Árvore, a diferença entre treino e validação cruzada cresce com a profundidade (0,25 → 0,73 e 1,04 p.p.), um sinal de overfitting; no teste, as profundidades 10 e sem limite ficaram ligeiramente acima da 5, mas o teste não foi usado na seleção. Na validação temporal (`TimeSeriesSplit(5, gap=60)`), a média cai para 94,62% (KNN) e 87,27% (Árvore), sobretudo em um período sem registros de ambientes ocupados.
 
 ![Hiperparâmetros](resultados/graficos/modelagem_01_comparacao_hiperparametros.png)
 
@@ -140,7 +140,7 @@ Tabelas e previsões individuais: [`resultados/modelagem/`](resultados/modelagem
 
 **Vencedor acadêmico: KNN com K = 3.** Teve a maior acurácia no teste oficial (99,56% contra 99,03%), menos erros (11 contra 24), a melhor validação cruzada e a melhor média na validação temporal. As margens são pequenas.
 
-**Consideração operacional:** a Árvore com `max_depth` = 5 é candidata alternativa para avaliação supervisionada, pelo melhor resultado no `datatraining.txt` (18 contra 114 falsos negativos) e pelas regras auditáveis, mas foi bem pior no fim de semana da validação temporal.
+**Consideração operacional:** a Árvore com `max_depth` = 5 é candidata alternativa para avaliação supervisionada, pelo melhor resultado no `datatraining.txt` (18 contra 114 falsos negativos) e pelas regras auditáveis, mas foi bem pior no período sem ocupação da validação temporal.
 
 **Nenhum dos modelos está validado para operação autônoma.** O projeto mostra potencial para automação predial, mas não mede economia de energia: não há estimativas de kWh, custos ou emissões.
 
