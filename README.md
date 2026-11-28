@@ -45,32 +45,30 @@ Python 3.14.4, pandas 3.0.2, NumPy 2.4.4, Matplotlib 3.10.9, Seaborn 0.13.2, sci
 
 ```text
 ocupacao_inteligente_industria_4_0/
-├── ocupacao_inteligente.py            # versão acadêmica (fonte do notebook de entrega)
+├── ocupacao_inteligente.py            # código do projeto (fonte do notebook de entrega)
 ├── requirements.txt
 ├── dados/
 │   ├── README.md                      # origem, licença, camadas e hashes
 │   ├── brutos/                        # pacote original da UCI (sem alterações)
-│   ├── consolidados/                  # occupancy.csv — precisão original
-│   ├── tratados/                      # occupancy_tratado.csv — precisão padronizada
-│   └── features/                      # occupancy_features.csv — com CO2_Light_Ratio
-├── resultados/
-│   ├── graficos/academico/            # gráficos da versão acadêmica
-│   ├── modelagem/academico/           # tabelas e previsões da versão acadêmica
-│   ├── graficos/, modelagem/          # evidências da versão completa
-│   └── referencia_historica/          # resultados anteriores à regra decimal
-└── analises_complementares/
-    ├── ocupacao_inteligente_completo.py   # versão completa, com auditorias e análises avançadas
-    └── README.md
+│   └── processados/                   # base consolidada, tratada e com CO2_Light_Ratio
+└── resultados/
+    ├── graficos/                      # 8 gráficos
+    └── modelagem/                     # 5 CSVs: hiperparâmetros, validação temporal, métricas e previsões
 ```
 
-## 5. Versão acadêmica e versão completa
+O script lê apenas `dados/brutos/` e gera todos os demais arquivos.
 
-| Versão | Arquivo | Finalidade | Produz |
-|---|---|---|---|
-| **Acadêmica** | `ocupacao_inteligente.py` | Atender ao enunciado de forma direta e didática; origem do notebook de entrega | As três bases de dados, 8 gráficos e 5 CSVs em `resultados/*/academico/` |
-| Completa | `analises_complementares/ocupacao_inteligente_completo.py` | Preservar as auditorias, a dependência temporal detalhada, a comparação de atributos, o McNemar (exploratório) e a comparação histórica | As mesmas bases, 16 gráficos e 10 CSVs em `resultados/graficos/` e `resultados/modelagem/` |
+## 5. Versão completa (arquivada)
 
-As duas versões produzem os mesmos dados, índices, folds, hiperparâmetros, previsões e métricas principais. A versão acadêmica é independente: não lê nada produzido pela versão completa. Detalhes em [analises_complementares/README.md](analises_complementares/README.md).
+Antes da simplificação acadêmica, o projeto tinha uma versão completa (6.537 linhas), com auditorias da regra decimal, dependência temporal detalhada, influência da escala nas distâncias, comparação entre 5 e 6 atributos, McNemar (exploratório), análise de erros, custos hipotéticos e comparação com a versão anterior à regra decimal. Ela produz os mesmos dados, folds, hiperparâmetros, previsões e métricas principais, e o script atual não depende dela.
+
+A versão completa e as suas 27 evidências (16 gráficos, 10 CSVs e a referência histórica) estão preservadas no commit `043dd086129329c68e7f4c91b203b68821495eb1` (script em `analises_complementares/`, SHA-256 LF `1a9430eab80871f665f0e441ce67d40461f49f27c939fe49be6efce7566e1ec4`). Para reproduzi-la sem afetar esta cópia, com o ambiente virtual do projeto ativado (mesmas dependências):
+
+```powershell
+git worktree add ..\ocupacao_completa 043dd086129329c68e7f4c91b203b68821495eb1
+cd ..\ocupacao_completa
+python analises_complementares/ocupacao_inteligente_completo.py
+```
 
 ## 6. Metodologia
 
@@ -91,17 +89,17 @@ Princípios: nenhum registro removido, dados brutos preservados, transformaçõe
 
 **EDA.** Classes desbalanceadas (75,67% desocupados). `Light` é o atributo mais associado à ocupação (correlação de 0,92), seguido de `Temperature` (0,58) e `CO2` (0,37). As escalas dos sensores vão de milésimos a milhares.
 
-![Histogramas](resultados/graficos/academico/eda_01_histogramas.png)
-![Classes](resultados/graficos/academico/eda_02_distribuicao_occupancy.png)
-![Correlação](resultados/graficos/academico/eda_03_correlacao_pearson.png)
+![Histogramas](resultados/graficos/eda_01_histogramas.png)
+![Classes](resultados/graficos/eda_02_distribuicao_occupancy.png)
+![Correlação](resultados/graficos/eda_03_correlacao_pearson.png)
 
 **Data Prep.** Os 12.417 registros foram mantidos: não há duplicatas integrais nem ausentes, e nenhum valor foi imputado na base real. Na simulação, a média foi usada em `Humidity` (quase simétrica) e a mediana em `CO2` (assimétrica à direita). Os potenciais outliers (447 em `Temperature`, 7 em `Light` e 992 em `CO2`) são fisicamente plausíveis e foram mantidos.
 
-![Boxplots](resultados/graficos/academico/dp_01_boxplots.png)
+![Boxplots](resultados/graficos/dp_01_boxplots.png)
 
 **Feature Engineering.** `CO2_Light_Ratio` é igual a `CO2` quando `Light = 0` e tem redundância parcial com `Light`; não foi demonstrado ganho preditivo consistente.
 
-![Nova variável](resultados/graficos/academico/fe_01_distribuicao_nova_variavel.png)
+![Nova variável](resultados/graficos/fe_01_distribuicao_nova_variavel.png)
 
 **Hiperparâmetros** (acurácia):
 
@@ -119,7 +117,7 @@ Princípios: nenhum registro removido, dados brutos preservados, transformaçõe
 
 K = 3 superou K = 5 por um único registro na validação cruzada. O overfitting é mais claro na Árvore sem limite e com profundidade 10. Na validação temporal (`TimeSeriesSplit(5, gap=60)`), a média cai para 94,62% (KNN) e 87,27% (Árvore), sobretudo em um fim de semana sem ocupação.
 
-![Hiperparâmetros](resultados/graficos/academico/modelagem_01_comparacao_hiperparametros.png)
+![Hiperparâmetros](resultados/graficos/modelagem_01_comparacao_hiperparametros.png)
 
 **Avaliação final:**
 
@@ -132,10 +130,10 @@ K = 3 superou K = 5 por um único registro na validação cruzada. O overfitting
 | `datatraining.txt` (8.143): acurácia | 78,77% | 95,71% | **98,13%** |
 | `datatraining.txt`: FP / FN | 0 / 1.729 | 235 / 114 | 134 / 18 |
 
-![Matrizes de confusão](resultados/graficos/academico/avaliacao_01_matrizes_confusao.png)
-![Métricas](resultados/graficos/academico/avaliacao_02_comparacao_metricas.png)
+![Matrizes de confusão](resultados/graficos/avaliacao_01_matrizes_confusao.png)
+![Métricas](resultados/graficos/avaliacao_02_comparacao_metricas.png)
 
-Tabelas e previsões individuais: [`resultados/modelagem/academico/`](resultados/modelagem/academico/).
+Tabelas e previsões individuais: [`resultados/modelagem/`](resultados/modelagem/).
 
 ## 8. Conclusão
 
@@ -171,9 +169,7 @@ python -m pip install -r requirements.txt
 python ocupacao_inteligente.py
 ```
 
-No VS Code, também é possível selecionar o interpretador `.venv` e executar as células de [`ocupacao_inteligente.py`](ocupacao_inteligente.py) em ordem. Execute sempre a partir da raiz do repositório, pois os caminhos são relativos. Se faltarem arquivos em `dados/brutos/`, o script baixa o pacote oficial da UCI e extrai apenas os ausentes. A execução leva cerca de 10 segundos.
-
-A versão completa (cerca de 35 segundos) roda com `python analises_complementares/ocupacao_inteligente_completo.py`, também a partir da raiz; como ela regrava os resultados históricos, prefira executá-la em uma cópia do projeto.
+No VS Code, também é possível selecionar o interpretador `.venv` e executar as células de [`ocupacao_inteligente.py`](ocupacao_inteligente.py) em ordem. Execute sempre a partir da raiz do repositório, pois os caminhos são relativos. Se faltarem arquivos em `dados/brutos/`, o script baixa o pacote oficial da UCI e extrai apenas os ausentes. A execução leva cerca de 10 segundos. Os arquivos gerados substituem os versionados por conteúdo idêntico.
 
 ## 11. Referências
 

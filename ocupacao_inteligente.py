@@ -47,16 +47,16 @@ pd.set_option("display.width", 200)
 # %%
 # Caminhos relativos à raiz do projeto
 pasta_brutos = "dados/brutos"
-pasta_graficos = "resultados/graficos/academico"
-pasta_resultados = "resultados/modelagem/academico"
-for pasta in [pasta_brutos, "dados/consolidados", "dados/tratados", "dados/features", pasta_graficos,
-              pasta_resultados]:
+pasta_processados = "dados/processados"
+pasta_graficos = "resultados/graficos"
+pasta_resultados = "resultados/modelagem"
+for pasta in [pasta_brutos, pasta_processados, pasta_graficos, pasta_resultados]:
     os.makedirs(pasta, exist_ok=True)
 
 caminho_zip = f"{pasta_brutos}/occupancy_data.zip"
-caminho_csv = "dados/consolidados/occupancy.csv"
-caminho_tratado = "dados/tratados/occupancy_tratado.csv"
-caminho_features = "dados/features/occupancy_features.csv"
+caminho_csv = f"{pasta_processados}/occupancy.csv"
+caminho_tratado = f"{pasta_processados}/occupancy_tratado.csv"
+caminho_features = f"{pasta_processados}/occupancy_features.csv"
 
 # Download do ZIP oficial da UCI e extração apenas dos arquivos ausentes
 url_uci = "https://archive.ics.uci.edu/ml/machine-learning-databases/00357/occupancy_data.zip"
