@@ -15,7 +15,7 @@ Pipeline de Ciência de Dados e Machine Learning que identifica a ocupação de 
 ## Apresentação do projeto
 
 - [Assistir ao vídeo de apresentação no Google Drive](https://drive.google.com/file/d/1P_SI_AKBeACe2SinwNXFgO_CVzZeLLBX/view?usp=sharing)
-- [Baixar o vídeo de apresentação (RAR)](video/ocupacao_inteligente_4.0.rar)
+- [github.com/petrascarvalho/ocupacao_inteligente_industria_4_0](https://github.com/petrascarvalho/ocupacao_inteligente_industria_4_0)
 
 O vídeo apresenta os objetivos, as etapas de desenvolvimento, a metodologia aplicada, a demonstração de funcionamento, os resultados dos modelos e as possibilidades de melhorias futuras.
 
@@ -65,7 +65,7 @@ ocupacao_inteligente_industria_4_0/
     └── ocupacao_inteligente_4.0.rar   # vídeo de apresentação compactado (MP4)
 ```
 
-O script lê apenas `dados/brutos/` e gera todos os demais arquivos.
+O script utiliza os arquivos de `dados/brutos/` e gera as bases processadas, os gráficos e os resultados de modelagem.
 
 ## 5. Metodologia
 
