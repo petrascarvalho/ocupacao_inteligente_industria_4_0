@@ -12,6 +12,13 @@ Pipeline de Ciência de Dados e Machine Learning que identifica a ocupação de 
 | Instituição | SENAI / SCTEC                                                                     |
 | Professor     | Felipe Rodrigues Souza                                                            |
 
+## Apresentação do projeto
+
+- [Assistir ao vídeo de apresentação no Google Drive](https://drive.google.com/file/d/1P_SI_AKBeACe2SinwNXFgO_CVzZeLLBX/view?usp=sharing)
+- [Baixar o vídeo de apresentação (RAR)](video/ocupacao_inteligente_4.0.rar)
+
+O vídeo apresenta os objetivos, as etapas de desenvolvimento, a metodologia aplicada, a demonstração de funcionamento, os resultados dos modelos e as possibilidades de melhorias futuras.
+
 ## 1. Objetivo
 
 Um complexo industrial precisa saber se salas técnicas e escritórios estão ocupados, para automatizar o desligamento de iluminação e climatização. O projeto compara dois classificadores, **KNN** e **Árvore de Decisão**, na previsão de `Occupancy` (0 = desocupado, 1 = ocupado) a partir de sensores ambientais, com a acurácia como métrica principal.
@@ -51,9 +58,11 @@ ocupacao_inteligente_industria_4_0/
 │   ├── README.md                      # origem, licença, camadas e hashes
 │   ├── brutos/                        # pacote original da UCI (sem alterações)
 │   └── processados/                   # base consolidada, tratada e com CO2_Light_Ratio
-└── resultados/
-    ├── graficos/                      # 8 gráficos
-    └── modelagem/                     # 5 CSVs: hiperparâmetros, validação temporal, métricas e previsões
+├── resultados/
+│   ├── graficos/                      # 8 gráficos
+│   └── modelagem/                     # 5 CSVs: hiperparâmetros, validação temporal, métricas e previsões
+└── video/
+    └── ocupacao_inteligente_4.0.rar   # vídeo de apresentação compactado (MP4)
 ```
 
 O script lê apenas `dados/brutos/` e gera todos os demais arquivos.
