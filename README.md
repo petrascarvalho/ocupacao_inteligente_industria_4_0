@@ -16,6 +16,7 @@ Pipeline de Ciência de Dados e Machine Learning que identifica a ocupação de 
 
 - [Assistir ao vídeo de apresentação no Google Drive](https://drive.google.com/file/d/1P_SI_AKBeACe2SinwNXFgO_CVzZeLLBX/view?usp=sharing)
 - [github.com/petrascarvalho/ocupacao_inteligente_industria_4_0](https://github.com/petrascarvalho/ocupacao_inteligente_industria_4_0)
+- [https://www.linkedin.com/feed/update/urn:li:activity:7532848248412303361/](https://lnkd.in/p/d2VrDTur)
 
 O vídeo apresenta os objetivos, as etapas de desenvolvimento, a metodologia aplicada, a demonstração de funcionamento, os resultados dos modelos e as possibilidades de melhorias futuras.
 
